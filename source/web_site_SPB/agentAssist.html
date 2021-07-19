@@ -1110,6 +1110,18 @@
 
                 var c;
                 connect.contact(function (contact) {
+
+                    console.log('contact INIT', contact.getType());
+                    if (contact.getType() === 'task') {
+                        contact.getAgentConnection().getMediaController().then((taskSession) => {
+                            console.log('taskSession', taskSession);
+                            taskSession.onMessage((message) => console.log("The following event has occurred:", message.ContentType));
+                        }).catch('contact INIT ERROR', console.error);
+                    }
+
+
+
+
                     console.log("Contact Type: " + contact);
 
                     if (contact.getType() === "chat") {
@@ -1118,7 +1130,7 @@
                         $('#chat-section-main').show();
                         $('#voice-section-agent').hide();
                         $('#voice-section-main').hide();
-                    } else if (contact.getType() === connect.ContactType.TASK) {
+                    } else if (contact.getType() === "task") {
                         console.warn("############ TASK 1");
 
                         const cnn = contact.getConnections().find(cnn => cnn.getType() === connect.ConnectionType.AGENT);
@@ -1145,6 +1157,33 @@
 
                     c = contact;
                     c.onConnecting(function (c) {
+
+                        console.log('contact INIT CONNECTING', c.getType());
+                        if (c.getType() === 'task') {
+                            c.getAgentConnection().getMediaController().then((taskSession) => {
+                                console.log('taskSession', taskSession);
+                                taskSession.onMessage((message) => console.log("The following event has occurred:", message.ContentType));
+                            }).catch('contact INIT ERROR CONNECTING',console.error);
+                        }
+
+                        if (c.getType() === "task") {
+                            console.warn("############ TASK 1");
+                            const cnn = contact.getConnections().find(cnn => cnn.getType() === connect.ConnectionType.INBOUND);
+                            if (cnn.getMediaType() === "task") {
+                                console.warn("############ TASK 1234");
+                            }
+                            cnn.getMediaController().then((taskSession) => { taskSession.onMessage((message) => console.log("The following event has occurred:", message.ContentType)) });
+
+                            // cnn.getMediaController().then(function (taskSession) {
+                            //     console.warn("############ ON CONNECTING taskSession ", taskSession);
+                            //     taskSession.onMessage((message) => console.log("The following event has occurred:", message.ContentType))
+
+                            //     taskSession.onTransferSucceeded((message) => {
+                            //         console.warn("########################## ON CONNECTING onTransferSucceeded:", message);
+                            //     });
+                            //     setTask(taskSession);
+                            // });
+                        }
                         sendMetrics();
                         contactId = contact.contactId;
                         var attr = c.getAttributes();
@@ -1175,6 +1214,13 @@
                                     }
                                 }
                             });
+
+
+                            var contactType = c.getType();
+                            console.log("Contact Type:");
+                            console.log(contactType);
+
+
                         } catch (e) {
                             console.log(e);
                         }

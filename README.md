@@ -41,6 +41,8 @@ Update the lambda ARN in flows
 
 Create your Lex intent ( Bot FAQs )
 -> Update the kvsStreamingFlowFR accordingly
+-> Activation Lex Flow
+
 
 you're ready to test, Let's go !
 
